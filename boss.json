@@ -1,0 +1,12 @@
+{
+  "name": "horse-jsonrpc",
+  "version": "1.0.0",
+  "description": "JSON-RPC 2.0 server for the Horse web framework: HTTP POST on every provider, optional WebSocket binding, optional RTTI service registration",
+  "mainsrc": "src/",
+  "browsingpath": "src/",
+  "homepage": "https://github.com/freitasjca/horse-jsonrpc",
+  "license": "MIT",
+  "dependencies": {
+    "github.com/HashLoad/horse": ">=3.1.0"
+  }
+}
