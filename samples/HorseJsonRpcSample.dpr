@@ -4,7 +4,7 @@ program HorseJsonRpcSample;
 {$IF DEFINED(FPC)}{$MODE DELPHI}{$H+}{$ENDIF}
 {$M+}
 
-{
+(*
   horse-jsonrpc — HTTP sample server
   ==================================
   Destination: horse-jsonrpc/samples/HorseJsonRpcSample.dpr
@@ -27,7 +27,7 @@ program HorseJsonRpcSample;
       -d '{"jsonrpc":"2.0","method":"subtract","params":[42,23],"id":1}'
 
   Written with plain procedures only so it also builds on FPC.
-}
+*)
 
 uses
 {$IF DEFINED(FPC)}
@@ -187,8 +187,10 @@ begin
   LRpc.RegisterMethod('notify_sum', H_Update);
   LRpc.RegisterMethod('get_data', H_GetData);
 
+{$IF NOT (DEFINED(FPC) AND (FPC_FULLVERSION < 30301))}
   GCalculator := TCalculator.Create;
   THorseJsonRpcRtti.RegisterService<ICalculator>(LRpc, GCalculator, 'calc.');
+{$ENDIF}
 
   THorse.Get('/ping', Ping);
   THorse.Post('/rpc', THorseJsonRpc.New());

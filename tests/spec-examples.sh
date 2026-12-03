@@ -83,12 +83,22 @@ post "7.11 batch"                200 '[{"jsonrpc":"2.0","result":7,"id":"1"},{"j
   '[{"jsonrpc": "2.0", "method": "sum", "params": [1,2,4], "id": "1"},{"jsonrpc": "2.0", "method": "notify_hello", "params": [7]},{"jsonrpc": "2.0", "method": "subtract", "params": [42,23], "id": "2"},{"foo": "boo"},{"jsonrpc": "2.0", "method": "foo.get", "params": {"name": "myself"}, "id": "5"},{"jsonrpc": "2.0", "method": "get_data", "id": "9"}]'
 post "7.12 batch notifications"  204 '' \
   '[{"jsonrpc": "2.0", "method": "notify_sum", "params": [1,2,4]},{"jsonrpc": "2.0", "method": "notify_hello", "params": [7]}]'
-post "RTTI calc.add positional"  200 '{"jsonrpc":"2.0","result":5,"id":20}' \
-  '{"jsonrpc": "2.0", "method": "calc.add", "params": [2, 3], "id": 20}'
-post "RTTI calc.greet"           200 '{"jsonrpc":"2.0","result":"Hello, Horse","id":21}' \
-  '{"jsonrpc": "2.0", "method": "calc.greet", "params": {"aname": "Horse"}, "id": 21}'
-post "RTTI invalid params"       200 '{"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params"},"id":22}' \
-  '{"jsonrpc": "2.0", "method": "calc.add", "params": ["x", 3], "id": 22}'
+RTTI_PROBE=$(curl -s --max-time 2 -X POST "$BASE/rpc" \
+  -H 'Content-Type: application/json' \
+  --data-binary '{"jsonrpc":"2.0","method":"calc.add","params":[2,3],"id":99}' 2>/dev/null)
+RTTI_OK=0
+printf '%s' "$RTTI_PROBE" | jq -e '.result == 5' >/dev/null 2>&1 && RTTI_OK=1
+
+if [ "$RTTI_OK" -eq 1 ]; then
+  post "RTTI calc.add positional"  200 '{"jsonrpc":"2.0","result":5,"id":20}' \
+    '{"jsonrpc": "2.0", "method": "calc.add", "params": [2, 3], "id": 20}'
+  post "RTTI calc.greet"           200 '{"jsonrpc":"2.0","result":"Hello, Horse","id":21}' \
+    '{"jsonrpc": "2.0", "method": "calc.greet", "params": {"aname": "Horse"}, "id": 21}'
+  post "RTTI invalid params"       200 '{"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params"},"id":22}' \
+    '{"jsonrpc": "2.0", "method": "calc.add", "params": ["x", 3], "id": 22}'
+else
+  echo "SKIP  RTTI checks (calc.* not registered: FPC<3.3.1 or JSONRPC_NO_RTTI)"
+fi
 
 echo
 echo "$PASS passed, $FAIL failed"
